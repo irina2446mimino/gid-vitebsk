@@ -210,11 +210,11 @@
 
         var css = document.createElement('link');
         css.rel = 'stylesheet';
-        css.href = 'https://' + 'https://unpkg.com';
+        ss.href = 'https://' + 'https://unpkg.com';
         document.head.appendChild(css);
 
         var js = document.createElement('script');
-        js.src = 'https://' + 'https://unpkg.com';
+       js.src = 'https://' + 'https://unpkg.com';
         js.onload = startMap;
         document.body.appendChild(js);
 
@@ -223,3 +223,5 @@
         tg.onload = function() { if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.expand(); };
         document.head.appendChild(tg);
     </script>
+    </body>
+    </html>
