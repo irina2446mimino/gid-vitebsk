@@ -23,6 +23,7 @@
             height: 42vh;
             width: 100%;
             z-index: 1;
+            background-color: #e5e7eb;
         }
         .content {
             flex: 1;
@@ -126,7 +127,6 @@
             <div style="font-weight: 600; margin-bottom: 6px;">Обзорный аудиогид по Витебску (11 точек)</div>
             <div style="font-size: 13px; margin-bottom: 10px;">Первая точка бесплатна. Для открытия остальных оплатите экскурсию и введите полученный код доступа.</div>
             
-            <!-- КОГДА ПОЛУЧИТЕ ССЫЛКУ WEBPAY, ВСТАВЬТЕ ЕЕ ВМЕСТО # И УБЕРИТЕ onclick="..." -->
             <a href="#" onclick="alert('Оплата скоро будет подключена. Для проверки введите код 1125.'); return false;" class="btn" style="width: 85%; margin-bottom: 12px;">💳 Купить полный доступ</a>
             
             <div>
@@ -140,8 +140,9 @@
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.expand();
+        }
 
         const ACCESS_CODE = "1125";
 
@@ -260,28 +261,28 @@
 
         let isUnlocked = localStorage.getItem('vitebsk_guide_unlocked') === 'true';
 
-        // Инициализация карты (центр маршрута в Витебске)
-        const map = L.map('map').setView([55.1942, 30.2035], 15);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap'
-        }).addTo(map);
+        function renderPoints() {
+            const container = document.getElementById('pointsList');
+            container.innerHTML = '';
 
-        // Добавление маркеров на карту и пунктирной линии маршрута
-        const routeCoords = [];
-        points.forEach(p => {
-            routeCoords.push([p.lat, p.lng]);
-            const marker = L.marker([p.lat, p.lng]).addTo(map);
-            marker.bindPopup(`<b>${p.title}</b>`);
-            marker.on('click', () => {
-                document.getElementById(`card-${p.id}`).scrollIntoView({ behavior: 'smooth' });
-            });
-        });
-        L.polyline(routeCoords, {color: '#2481cc', weight: 3, dashArray: '5, 8'}).addTo(map);
+            if (isUnlocked) {
+                document.getElementById('unlockSection').style.display = 'none';
+            }
 
-        // Геолокация пользователя
-        let userMarker = null;
-        function locateUser() {
-            map.locate({setView: true, maxZoom: 16});
-        }
+            points.forEach(p => {
+                const canListen = p.free || isUnlocked;
+                const card = document.createElement('div');
+                card.className = 'point-card';
+                card.id = `card-${p.id}`;
 
-        map.on('locationfound', function(e) {
+                let audioHtml = '';
+                if (canListen) {
+                    audioHtml = `<audio controls controlsList="nodownload" src="${p.audio}"></audio>`;
+                } else {
+                    audioHtml = `<div class="locked-badge">🔒 Аудиозапись доступна после ввода кода</div>`;
+                }
+
+                card.innerHTML = `
+                    <img src="${p.photo}" alt="${p.title}" onerror="this.style.display='none'">
+                    <div class="point-title">${p.title}</div>
+                    <div class="point-desc">${p.desc}</div>
