@@ -4,16 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Аудиогид по Витебску</title>
-    <script>
-        var tgScript = document.createElement('script');
-        tgScript.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
-        document.head.appendChild(tgScript);
-
-        var leafletCss = document.createElement('link');
-        leafletCss.rel = 'stylesheet';
-        leafletCss.href = 'https://' + 'https://unpkg.com';
-        document.head.appendChild(leafletCss);
-    </script>
+    <script src="https://telegram.org/js/telegram-web-app.js"
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     <style>
         body {
             margin: 0;
@@ -123,12 +116,10 @@
     </style>
 </head>
 <body>
-
     <div style="position: relative;">
         <div id="map"></div>
         <button class="gps-btn" onclick="locateUser()">📍 Где я</button>
     </div>
-
     <div class="content">
         <div class="unlock-box" id="unlockSection">
             <div style="font-weight: 600; margin-bottom: 6px;">Обзорный аудиогид по Витебску (11 точек)</div>
@@ -142,11 +133,14 @@
             </div>
             <div id="errorMsg" style="color: red; font-size: 13px; margin-top: 6px; display: none;">Неверный код доступа</div>
         </div>
-
         <div id="pointsList"></div>
     </div>
 
     <script>
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.expand();
+        }
+
         const ACCESS_CODE = "1125";
 
         const points = [
@@ -285,4 +279,72 @@
                     audioHtml = '<div class="locked-badge">🔒 Аудиозапись доступна после ввода кода</div>';
                 }
 
-                card.innerHTML = '<img src="' + p.photo + '" alt="' + p.title + '" onerror="this.style.display=\'none\'">' +
+                card.innerHTML =
+                    '<img src="' + p.photo + '" alt="' + p.title + '" onerror="this.style.display=\'none\'">' +
+                    '<div class="point-title">' + p.title + '</div>' +                    '<div class="point-desc">' + p.desc + '</div>' +
+                    audioHtml;
+
+                container.appendChild(card);
+            });
+        }
+
+        function checkPassword() {
+            const input = document.getElementById('passInput').value.trim();
+            if (input === ACCESS_CODE) {
+                isUnlocked = true;
+                localStorage.setItem('vitebsk_guide_unlocked', 'true');
+                renderPoints();
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+
+        renderPoints();
+
+        let map = null;
+        let userMarker = null;
+
+        try {
+            map = L.map('map').setView([55.1942, 30.2035], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            const routeCoords = [];
+            points.forEach(p => {
+                routeCoords.push([p.lat, p.lng]);
+                const marker = L.marker([p.lat, p.lng]).addTo(map);
+                marker.bindPopup('<b>' + p.title + '</b>');
+                marker.on('click', function() {
+                    document.getElementById('card-' + p.id).scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+            L.polyline(routeCoords, {color: '#2481cc', weight: 3, dashArray: '5, 8'}).addTo(map);
+
+            map.on('locationfound', function(e) {
+                if (userMarker) map.removeLayer(userMarker);
+                userMarker = L.circleMarker(e.latlng, {
+                    radius: 8,
+                    fillColor: "#2481cc",
+                    color: "#fff",
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.9
+                }).addTo(map).bindPopup("Вы здесь").openPopup();
+            });
+
+            map.on('locationerror', function() {
+                alert("Не удалось определить местоположение. Включите GPS на телефоне.");
+            });
+        } catch (err) {
+            console.error(err);
+        }
+
+        function locateUser() {
+            if (map) {
+                map.locate({setView: true, maxZoom: 16});
+            }
+        }
+    </script>
+</body>
+</html>
