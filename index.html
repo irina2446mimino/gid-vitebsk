@@ -4,16 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Аудиогид по Витебску</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"/>
     <style>
         body {
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--tg-theme-bg-color, #ffffff);
-            color: var(--tg-theme-text-color, #222222);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #ffffff;
+            color: #222222;
             display: flex;
             flex-direction: column;
             height: 100vh;
@@ -32,7 +29,7 @@
             box-sizing: border-box;
         }
         .unlock-box {
-            background: var(--tg-theme-secondary-bg-color, #f4f4f5);
+            background: #f4f4f5;
             padding: 14px;
             border-radius: 12px;
             margin-bottom: 16px;
@@ -48,8 +45,8 @@
             margin-right: 6px;
         }
         .btn {
-            background-color: var(--tg-theme-button-color, #2481cc);
-            color: var(--tg-theme-button-text-color, #ffffff);
+            background-color: #2481cc;
+            color: #ffffff;
             border: none;
             padding: 10px 16px;
             border-radius: 8px;
@@ -65,7 +62,7 @@
             border-radius: 12px;
             padding: 12px;
             margin-bottom: 14px;
-            background: var(--tg-theme-bg-color, #fff);
+            background: #ffffff;
         }
         .point-card img {
             width: 100%;
@@ -83,7 +80,7 @@
             font-size: 14px;
             line-height: 1.4;
             margin: 0 0 10px 0;
-            color: var(--tg-theme-hint-color, #555);
+            color: #555555;
         }
         audio {
             width: 100%;
@@ -111,7 +108,6 @@
             padding: 8px 12px;
             font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
         }
     </style>
 </head>
@@ -123,10 +119,8 @@
     <div class="content">
         <div class="unlock-box" id="unlockSection">
             <div style="font-weight: 600; margin-bottom: 6px;">Обзорный аудиогид по Витебску (11 точек)</div>
-            <div style="font-size: 13px; margin-bottom: 10px;">Первая точка бесплатна. Для открытия остальных оплатите экскурсию и введите полученный код доступа.</div>
-            
+            <div style="font-size: 13px; margin-bottom: 10px;">Первая точка бесплатна. Для открытия остальных оплатите экскурсию и введите код доступа.</div>
             <a href="#" onclick="alert('Оплата скоро будет подключена. Для проверки введите код 1125.'); return false;" class="btn" style="width: 85%; margin-bottom: 12px;">💳 Купить полный доступ</a>
-            
             <div>
                 <input type="text" id="passInput" placeholder="Код доступа">
                 <button class="btn" onclick="checkPassword()">Открыть</button>
@@ -137,159 +131,47 @@
     </div>
 
     <script>
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.expand();
-        }
-
-        const ACCESS_CODE = "1125";
-
-        const points = [
-            {
-                id: 1,
-                title: "1. Благовещенский храм (Бесплатно)",
-                lat: 55.191819,
-                lng: 30.200684,
-                photo: "photo1.JPG",
-                audio: "track1.mp3",
-                desc: "Древнейший памятник каменного зодчества Витебска на площади Тысячелетия.",
-                free: true
-            },
-            {
-                id: 2,
-                title: "2. Памятник Александру Невскому",
-                lat: 55.192479,
-                lng: 30.201166,
-                photo: "photo2.JPG",
-                audio: "track2.mp3",
-                desc: "Памятник князю и его семье рядом с площадью Тысячелетия и театром им. Якуба Коласа.",
-                free: false
-            },
-            {
-                id: 3,
-                title: "3. Памятник Петру Машерову",
-                lat: 55.193275,
-                lng: 30.202838,
-                photo: "photo3.jpg",
-                audio: "track3.mp3",
-                desc: "Бюст выдающегося государственного деятеля Беларуси.",
-                free: false
-            },
-            {
-                id: 4,
-                title: "4. Театр «Лялька»",
-                lat: 55.193955,
-                lng: 30.204229,
-                photo: "photo4.jpg",
-                audio: "track4.mp3",
-                desc: "Белорусский театр кукол и скульптура Старика Хоттабыча.",
-                free: false
-            },
-            {
-                id: 5,
-                title: "5. Памятник Александру Пушкину",
-                lat: 55.194295,
-                lng: 30.203198,
-                photo: "photo5.JPG",
-                audio: "track5.mp3",
-                desc: "Памятник поэту на набережной реки Витьбы.",
-                free: false
-            },
-            {
-                id: 6,
-                title: "6. Пушкинский мост",
-                lat: 55.194793,
-                lng: 30.202714,
-                photo: "photo6.JPG",
-                audio: "track6.mp3",
-                desc: "Пешеходный мост через Витьбу и скульптура влюбленных валошек.",
-                free: false
-            },
-            {
-                id: 7,
-                title: "7. Золотая рыбка",
-                lat: 55.194712,
-                lng: 30.201079,
-                photo: "photo7.JPG",
-                audio: "track7.mp3",
-                desc: "Скульптура на набережной Западной Двины у Кировского моста.",
-                free: false
-            },
-            {
-                id: 8,
-                title: "8. Успенский собор",
-                lat: 55.195695,
-                lng: 30.202072,
-                photo: "photo8.jpg",
-                audio: "track8.mp3",
-                desc: "Свято-Успенский кафедральный собор на Успенской горке.",
-                free: false
-            },
-            {
-                id: 9,
-                title: "9. Памятник Федору Махнову",
-                lat: 55.196110,
-                lng: 30.205372,
-                photo: "photo9.jpg",
-                audio: "track9.mp3",
-                desc: "Скульптура самого высокого человека в мире в сквере Маяковского.",
-                free: false
-            },
-            {
-                id: 10,
-                title: "10. Витебская ратуша",
-                lat: 55.195391,
-                lng: 30.206082,
-                photo: "photo10.jpg",
-                audio: "track10.mp3",
-                desc: "Историческое здание ратуши, бронзовый макет и герб города.",
-                free: false
-            },
-            {
-                id: 11,
-                title: "11. Памятник князю Ольгерду",
-                lat: 55.194647,
-                lng: 30.205835,
-                photo: "photo11.JPG",
-                audio: "track11.mp3",
-                desc: "Конный памятник великому князю литовскому на Воскресенской площади.",
-                free: false
-            }
+        var ACCESS_CODE = "1125";
+        var points = [
+            { id: 1, title: "1. Благовещенский храм (Бесплатно)", lat: 55.191819, lng: 30.200684, photo: "photo1.JPG", audio: "track1.mp3", desc: "Древнейший памятник каменного зодчества Витебска на площади Тысячелетия.", free: true },
+            { id: 2, title: "2. Памятник Александру Невскому", lat: 55.192479, lng: 30.201166, photo: "photo2.JPG", audio: "track2.mp3", desc: "Памятник князю и его семье рядом с площадью Тысячелетия.", free: false },
+            { id: 3, title: "3. Памятник Петру Машерову", lat: 55.193275, lng: 30.202838, photo: "photo3.jpg", audio: "track3.mp3", desc: "Бюст выдающегося государственного деятеля Беларуси.", free: false },
+            { id: 4, title: "4. Театр «Лялька»", lat: 55.193955, lng: 30.204229, photo: "photo4.jpg", audio: "track4.mp3", desc: "Белорусский театр кукол и скульптура Старика Хоттабыча.", free: false },
+            { id: 5, title: "5. Памятник Александру Пушкину", lat: 55.194295, lng: 30.203198, photo: "photo5.JPG", audio: "track5.mp3", desc: "Памятник поэту на набережной реки Витьбы.", free: false },
+            { id: 6, title: "6. Пушкинский мост", lat: 55.194793, lng: 30.202714, photo: "photo6.JPG", audio: "track6.mp3", desc: "Пешеходный мост через Витьбу и скульптура влюбленных валошек.", free: false },
+            { id: 7, title: "7. Золотая рыбка", lat: 55.194712, lng: 30.201079, photo: "photo7.JPG", audio: "track7.mp3", desc: "Скульптура на набережной Западной Двины у Кировского моста.", free: false },
+            { id: 8, title: "8. Успенский собор", lat: 55.195695, lng: 30.202072, photo: "photo8.jpg", audio: "track8.mp3", desc: "Свято-Успенский кафедральный собор на Успенской горке.", free: false },
+            { id: 9, title: "9. Памятник Федору Махнову", lat: 55.196110, lng: 30.205372, photo: "photo9.jpg", audio: "track9.mp3", desc: "Скульптура самого высокого человека в мире в сквере Маяковского.", free: false },
+            { id: 10, title: "10. Витебская ратуша", lat: 55.195391, lng: 30.206082, photo: "photo10.jpg", audio: "track10.mp3", desc: "Историческое здание ратуши, бронзовый макет и герб города.", free: false },
+            { id: 11, title: "11. Памятник князю Ольгерду", lat: 55.194647, lng: 30.205835, photo: "photo11.JPG", audio: "track11.mp3", desc: "Конный памятник великому князю литовскому на Воскресенской площади.", free: false }
         ];
 
-        let isUnlocked = localStorage.getItem('vitebsk_guide_unlocked') === 'true';
+        var isUnlocked = localStorage.getItem('vitebsk_guide_unlocked') === 'true';
 
         function renderPoints() {
-            const container = document.getElementById('pointsList');
+            var container = document.getElementById('pointsList');
             container.innerHTML = '';
-
             if (isUnlocked) {
                 document.getElementById('unlockSection').style.display = 'none';
             }
-
-            points.forEach(p => {
-                const canListen = p.free || isUnlocked;
-                const card = document.createElement('div');
+            for (var i = 0; i < points.length; i++) {
+                var p = points[i];
+                var canListen = p.free || isUnlocked;
+                var card = document.createElement('div');
                 card.className = 'point-card';
                 card.id = 'card-' + p.id;
-
-                let audioHtml = '';
-                if (canListen) {
-                    audioHtml = '<audio controls controlsList="nodownload" src="' + p.audio + '"></audio>';
-                } else {
-                    audioHtml = '<div class="locked-badge">🔒 Аудиозапись доступна после ввода кода</div>';
-                }
-
-                card.innerHTML =
-                    '<img src="' + p.photo + '" alt="' + p.title + '" onerror="this.style.display=\'none\'">' +
-                    '<div class="point-title">' + p.title + '</div>' +                    '<div class="point-desc">' + p.desc + '</div>' +
-                    audioHtml;
-
+                var audioHtml = canListen
+                    ? '<audio controls controlsList="nodownload" src="' + p.audio + '"></audio>'
+                    : '<div class="locked-badge">🔒 Аудиозапись доступна после ввода кода</div>';
+                card.innerHTML = '<img src="' + p.photo + '" onerror="this.style.display=\'none\'">' +
+                    '<div class="point-title">' + p.title + '</div>' +
+                    '<div class="point-desc">' + p.desc + '</div>' + audioHtml;
                 container.appendChild(card);
-            });
+            }
         }
 
         function checkPassword() {
-            const input = document.getElementById('passInput').value.trim();
+            var input = document.getElementById('passInput').value.trim();
             if (input === ACCESS_CODE) {
                 isUnlocked = true;
                 localStorage.setItem('vitebsk_guide_unlocked', 'true');
@@ -301,50 +183,43 @@
 
         renderPoints();
 
-        let map = null;
-        let userMarker = null;
+        var map = null;
+        var userMarker = null;
 
-        try {
+        function startMap() {
             map = L.map('map').setView([55.1942, 30.2035], 15);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap'
-            }).addTo(map);
-
-            const routeCoords = [];
-            points.forEach(p => {
-                routeCoords.push([p.lat, p.lng]);
-                const marker = L.marker([p.lat, p.lng]).addTo(map);
-                marker.bindPopup('<b>' + p.title + '</b>');
-                marker.on('click', function() {
-                    document.getElementById('card-' + p.id).scrollIntoView({ behavior: 'smooth' });
-                });
-            });
-            L.polyline(routeCoords, {color: '#2481cc', weight: 3, dashArray: '5, 8'}).addTo(map);
-
+            var tiles = 'https://' + '{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+            L.tileLayer(tiles, { attribution: 'OpenStreetMap' }).addTo(map);
+            var line = [];
+            for (var i = 0; i < points.length; i++) {
+                var p = points[i];
+                line.push([p.lat, p.lng]);
+                var m = L.marker([p.lat, p.lng]).addTo(map);
+                m.bindPopup('<b>' + p.title + '</b>');
+            }
+            L.polyline(line, { color: '#2481cc', weight: 3, dashArray: '5, 8' }).addTo(map);
             map.on('locationfound', function(e) {
                 if (userMarker) map.removeLayer(userMarker);
-                userMarker = L.circleMarker(e.latlng, {
-                    radius: 8,
-                    fillColor: "#2481cc",
-                    color: "#fff",
-                    weight: 2,
-                    opacity: 1,
-                    fillOpacity: 0.9
-                }).addTo(map).bindPopup("Вы здесь").openPopup();
+                userMarker = L.circleMarker(e.latlng, { radius: 8, fillColor: '#2481cc', color: '#fff', weight: 2, fillOpacity: 0.9 }).addTo(map);
             });
-
-            map.on('locationerror', function() {
-                alert("Не удалось определить местоположение. Включите GPS на телефоне.");
-            });
-        } catch (err) {
-            console.error(err);
         }
 
         function locateUser() {
-            if (map) {
-                map.locate({setView: true, maxZoom: 16});
-            }
+            if (map) map.locate({ setView: true, maxZoom: 16 });
         }
+
+        var css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://' + 'https://unpkg.com';
+        document.head.appendChild(css);
+
+        var js = document.createElement('script');
+        js.src = 'https://' + 'https://unpkg.com';
+        js.onload = startMap;
+        document.body.appendChild(js);
+
+        var tg = document.createElement('script');
+        tg.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
+        tg.onload = function() { if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.expand(); };
+        document.head.appendChild(tg);
     </script>
-</body>
-</html>
