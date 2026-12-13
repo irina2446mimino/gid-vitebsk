@@ -210,11 +210,11 @@
 
         var css = document.createElement('link');
         css.rel = 'stylesheet';
-        ss.href = 'https://' + 'https://unpkg.com';
+        css.href = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.css';
         document.head.appendChild(css);
 
         var js = document.createElement('script');
-       js.src = 'https://' + 'https://unpkg.com';
+       js.src = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.js';
         js.onload = startMap;
         document.body.appendChild(js);
 
